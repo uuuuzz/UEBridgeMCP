@@ -7,7 +7,7 @@ public class UEBridgeMCP : ModuleRules
 	public UEBridgeMCP(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-
+		bUseUnity = false;
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
 			"Core",

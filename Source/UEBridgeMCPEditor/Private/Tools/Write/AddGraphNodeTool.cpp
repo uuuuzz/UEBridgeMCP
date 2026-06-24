@@ -371,7 +371,7 @@ void UAddGraphNodeTool::ApplyNodeProperties(UObject* Node, const TSharedPtr<FJso
 
 	for (const auto& Pair : Properties->Values)
 	{
-		const FString& PropertyName = Pair.Key;
+		const FString& PropertyName = *(Pair.Key);
 		const TSharedPtr<FJsonValue>& Value = Pair.Value;
 
 		// Find the property - first try direct lookup
@@ -409,7 +409,7 @@ void UAddGraphNodeTool::ApplyPinDefaults(UEdGraphNode* Node, const TSharedPtr<FJ
 
 	for (const auto& Pair : PinDefaults->Values)
 	{
-		const FString& PinName = Pair.Key;
+		const FString& PinName = *(Pair.Key);
 		const FString ValueStr = Pair.Value->AsString();
 
 		// 在节点的 Pins 中查找匹配的 Pin

@@ -544,7 +544,7 @@ bool UEditBlueprintComponentsTool::SetComponentDefaults(
 		void* Container = nullptr;
 		FString PropError;
 
-		if (FMcpAssetModifier::FindPropertyByPath(Node->ComponentTemplate, Pair.Key, Prop, Container, PropError))
+		if (FMcpAssetModifier::FindPropertyByPath(Node->ComponentTemplate, *(Pair.Key), Prop, Container, PropError))
 		{
 			FMcpAssetModifier::SetPropertyFromJson(Prop, Container, Pair.Value, PropError);
 		}

@@ -7,7 +7,7 @@ public class UEBridgeMCPExternalAI : ModuleRules
 	public UEBridgeMCPExternalAI(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-
+		bUseUnity = false;
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
 			"Core",

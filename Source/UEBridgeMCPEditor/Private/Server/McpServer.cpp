@@ -54,9 +54,9 @@ namespace
 			return;
 		}
 
-		for (TPair<FString, TSharedPtr<FJsonValue>>& Pair : Object->Values)
+		for (auto& Pair : Object->Values)
 		{
-			if (IsSensitiveJsonKey(Pair.Key))
+			if (IsSensitiveJsonKey(*(Pair.Key)))
 			{
 				Pair.Value = MakeShareable(new FJsonValueString(TEXT("<redacted>")));
 			}
