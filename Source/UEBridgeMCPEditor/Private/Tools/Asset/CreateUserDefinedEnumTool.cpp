@@ -169,7 +169,7 @@ FMcpToolResult UCreateUserDefinedEnumTool::Execute(const TSharedPtr<FJsonObject>
 	{
 		EnumNames.Emplace(*UserEnum->GenerateFullEnumName(*ParsedEntries[Index].Name), Index);
 	}
-	UserEnum->SetEnums(EnumNames, UEnum::ECppForm::Namespaced);
+	UserEnum->SetEnums(EnumNames, UEnum::ECppForm::Namespaced, UEnum::EUnderlyingType::uint8, EEnumFlags::None, UEnum::EAddMaxKeyIfMissing::Yes);
 	FEnumEditorUtils::EnsureAllDisplayNamesExist(UserEnum);
 
 	for (int32 Index = 0; Index < ParsedEntries.Num(); ++Index)

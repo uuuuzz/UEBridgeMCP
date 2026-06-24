@@ -50,7 +50,7 @@ namespace BlueprintWrapperToolUtils
 
 	inline void CopyFieldIfPresent(const TSharedPtr<FJsonObject>& Source, const TSharedPtr<FJsonObject>& Target, const FString& FieldName)
 	{
-		if (const TSharedPtr<FJsonValue>* ValuePtr = Source->Values.Find(FieldName))
+		if (const TSharedPtr<FJsonValue>* ValuePtr = Source->Values.Find(*FieldName))
 		{
 			Target->SetField(FieldName, *ValuePtr);
 		}

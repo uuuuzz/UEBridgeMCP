@@ -7,7 +7,7 @@ public class UEBridgeMCPEditor : ModuleRules
 	public UEBridgeMCPEditor(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-
+		bUseUnity = false;
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
 			"Core",
