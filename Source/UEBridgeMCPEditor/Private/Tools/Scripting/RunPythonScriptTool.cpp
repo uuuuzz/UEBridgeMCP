@@ -10,9 +10,49 @@
 #include "Engine/Engine.h"
 #include "Editor.h"
 
+namespace
+{
+	/**
+	 * Drops every non-dunder name from the shared Python execution scope and runs a Python GC.
+	 *
+	 * The Python plugin keeps one scope alive between executions, so any UObject wrapper created by a
+	 * script (PIE actors, components, materials...) survives forever and keeps referencing the object.
+	 * When PIE shuts down those wrappers pin garbage objects, and the engine prints a full
+	 * FReferenceChainSearch report for each of them (hundreds of thousands of log lines), which freezes
+	 * the editor for minutes. Clearing the scope releases the wrappers before that happens.
+	 */
+	void PurgePythonExecutionScope()
+	{
+		IPythonScriptPlugin* PythonPlugin = IPythonScriptPlugin::Get();
+		if (!PythonPlugin)
+		{
+			return;
+		}
+
+		static const TCHAR* PurgeScript =
+			TEXT("import gc as __mcp_gc\n")
+			TEXT("__mcp_scope = globals()\n")
+			TEXT("for __mcp_name in [__mcp_n for __mcp_n in list(__mcp_scope.keys()) if not __mcp_n.startswith('__')]:\n")
+			TEXT("    try:\n")
+			TEXT("        del __mcp_scope[__mcp_name]\n")
+			TEXT("    except Exception:\n")
+			TEXT("        pass\n")
+			TEXT("__mcp_gc.collect()\n");
+
+		FPythonCommandEx PurgeCommand;
+		PurgeCommand.ExecutionMode = EPythonCommandExecutionMode::ExecuteFile;
+		PurgeCommand.FileExecutionScope = EPythonFileExecutionScope::Private;
+		PurgeCommand.Command = PurgeScript;
+
+		// Best effort: a failure here must never surface as a tool error.
+		PythonPlugin->ExecPythonCommandEx(PurgeCommand);
+		UE_LOG(LogUEBridgeMCP, Verbose, TEXT("run-python-script: execution scope purged"));
+	}
+}
+
 FString URunPythonScriptTool::GetToolDescription() const
 {
-	return TEXT("Execute a Python script in Unreal Editor's Python environment. Requires PythonScriptPlugin to be enabled.");
+	return TEXT("Execute a Python script in Unreal Editor's Python environment. Requires PythonScriptPlugin to be enabled. Script-level variables are discarded after each run so UObject wrappers cannot leak across calls.");
 }
 
 TMap<FString, FMcpSchemaProperty> URunPythonScriptTool::GetInputSchema() const
@@ -192,6 +232,10 @@ FMcpToolResult URunPythonScriptTool::Execute(
 	bool bSuccess = false;
 	FString Error;
 	FString Output = ExecutePython(PythonCommand, bSuccess, Error);
+
+	// Release UObject wrappers created by the script before they can pin PIE objects at shutdown.
+	// Must run even when the script failed, since a failed script can still leave partial bindings behind.
+	PurgePythonExecutionScope();
 
 	// Build result
 	TSharedPtr<FJsonObject> Result = MakeShareable(new FJsonObject);
